@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShelfPost: schedule a folder of videos for YouTube</title>
+<meta name="description" content="A Windows app that uploads the videos in a folder to your own YouTube channel and schedules them. AI drafts the titles on your own PC.">
+<meta property="og:title" content="ShelfPost: post on autopilot">
+<meta property="og:description" content="Schedule a whole folder of videos for YouTube.">
+<meta property="og:image" content="img/poster.jpg">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--bg:#08110d;--card:#0f1f18;--line:#1f3a2d;--ink:#ecf8f1;--muted:#a3bcae;--mint:#3df09a;--mint2:#14c473}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+a{color:var(--mint)}
+img,video{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(8,17,13,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;min-height:66px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:34px}
+header nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:15px}
+header nav a:hover{color:var(--ink)}
+.hero{position:relative;text-align:center;padding:84px 0 40px;background:radial-gradient(900px 520px at 50% 0,#1a5a3e 0,transparent 70%)}
+#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative}
+h1{font-size:clamp(38px,6.4vw,76px);line-height:1.08;letter-spacing:-.02em}
+h1 span{background:linear-gradient(100deg,var(--mint),#b6ffd9,var(--mint2),var(--mint));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+.lead{max-width:660px;margin:20px auto 0;color:var(--muted);font-size:20px}
+.buttons{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.button{display:inline-block;padding:13px 24px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);transition:transform .15s,box-shadow .2s}
+.button:hover{transform:translateY(-2px)}
+.button.main{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#062016;border:0;box-shadow:0 10px 34px rgba(61,240,154,.3)}
+.small{font-size:14px;color:var(--muted);margin-top:14px}
+.stage{perspective:1400px;margin:52px auto 0;max-width:980px}
+.stage img{border-radius:16px;border:1px solid #2f7a58;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(61,240,154,.22);transform:rotateX(var(--rx,9deg)) rotateY(var(--ry,0deg));transition:transform .15s ease-out;width:100%;height:auto}
+section{padding:76px 0}
+h2{font-size:clamp(28px,4vw,42px);text-align:center;line-height:1.2}
+.sub{text-align:center;color:var(--muted);max-width:620px;margin:10px auto 36px}
+video{width:100%;border-radius:16px;border:1px solid var(--line);background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.tabs button,.hours button,.stepper button{font:inherit;font-size:15px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;transition:.2s}
+.tabs button:hover,.hours button:hover,.stepper button:hover{border-color:var(--mint);color:var(--ink)}
+.tabs button[aria-selected=true],.hours button[aria-pressed=true]{background:linear-gradient(135deg,var(--mint),var(--mint2));color:#062016;border-color:transparent;font-weight:600}
+.screen{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative;aspect-ratio:16/9;background:var(--card)}
+.screen img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.04);transition:opacity .45s,transform .7s}
+.screen img.on{opacity:1;transform:none}
+#tourText{text-align:center;color:var(--muted);margin-top:16px;min-height:28px}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.panel h3{margin-bottom:14px;font-size:19px}
+.hours{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hours button{padding:8px 0;font-size:14px}
+.stepper{display:flex;align-items:center;gap:14px;margin-top:20px}
+.stepper output{font-size:26px;font-weight:700;min-width:40px;text-align:center}
+#plan{list-style:none;max-height:330px;overflow:auto}
+#plan li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;animation:in .35s both}
+#plan b{color:var(--mint);white-space:nowrap}
+@keyframes in{from{opacity:0;transform:translateX(18px)}}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--x,50%) var(--y,-40%),rgba(61,240,154,.18),transparent 70%);opacity:0;transition:opacity .25s}
+.card:hover::before{opacity:1}
+.card>*{position:relative}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15.5px}
+.card i{display:block;font-style:normal;font-size:26px;color:var(--mint);margin-bottom:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:12px auto;max-width:760px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:8px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:14px;text-align:center}
+.js .reveal{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s}
+.js .reveal.seen{opacity:1;transform:none}
+@media (max-width:860px){.cards{grid-template-columns:1fr 1fr}.demo{grid-template-columns:1fr}.hours{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}header nav a{margin:0 14px 0 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}#sparks{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/icon.png" alt="">ShelfPost</a>
+  <nav><a href="#tour">Tour</a><a href="#try">Try it</a><a href="#features">Features</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
+</div></header>
+
+<main>
+<div class="hero">
+  <canvas id="sparks" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1>Fill a folder.<br><span>Post on autopilot.</span></h1>
+    <p class="lead">ShelfPost is a Windows app that uploads the videos in a folder to your own YouTube channel and schedules them for the hours you choose.</p>
+    <div class="buttons"><a class="button main" href="#trailer">Watch the trailer</a><a class="button" href="#try">Try the scheduler</a></div>
+    <p class="small">Coming to the Microsoft Store. Subscribe, or buy once.</p>
+    <div class="stage"><img id="tilt" src="img/generated.jpg" width="1600" height="900" alt="ShelfPost's upload screen with a video folder, AI-written details and posting times"></div>
+  </div>
+</div>
+
+<section id="trailer"><div class="wrap reveal">
+  <h2>See it work</h2>
+  <p class="sub">Forty-five seconds, from folder to schedule. The channel and numbers shown are samples.</p>
+  <video controls preload="none" poster="img/poster.jpg" playsinline><source src="img/trailer.mp4" type="video/mp4"></video>
+</div></section>
+
+<section id="tour"><div class="wrap reveal">
+  <h2>Take the tour</h2>
+  <p class="sub">Pick a screen.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-text="AI drafts your titles, description and tags on your own PC.">AI details</button>
+    <button role="tab" aria-selected="false" data-text="Click the hours your videos should go public.">Posting times</button>
+    <button role="tab" aria-selected="false" data-text="Everything you have scheduled, on one month view.">Calendar</button>
+    <button role="tab" aria-selected="false" data-text="Subscribers, views and your newest videos. Sample data shown.">Stats</button>
+    <button role="tab" aria-selected="false" data-text="A setup guide that ticks itself off as you go.">Setup guide</button>
+  </div>
+  <div class="screen">
+    <img class="on" src="img/generated.jpg" alt="Upload screen with AI-written details" loading="lazy">
+    <img src="img/times2.jpg" alt="Posting times chosen as clickable hours" loading="lazy">
+    <img src="img/calendar.jpg" alt="Month calendar of scheduled videos" loading="lazy">
+    <img src="img/stats.jpg" alt="Channel statistics with a views chart, sample data" loading="lazy">
+    <img src="img/guide.jpg" alt="Six step setup guide" loading="lazy">
+  </div>
+  <p id="tourText" aria-live="polite">AI drafts your titles, description and tags on your own PC.</p>
+</div></section>
+
+<section id="try"><div class="wrap reveal">
+  <h2>Try the scheduler</h2>
+  <p class="sub">Click your posting hours and see when each video would go public. Nothing is uploaded from this page.</p>
+  <div class="demo">
+    <div class="panel">
+      <h3>Posting times</h3>
+      <div class="hours" id="hours"></div>
+      <div class="stepper"><button id="less" aria-label="Fewer videos">−</button><output id="count">8</output><button id="more" aria-label="More videos">+</button><span>videos in your folder</span></div>
+    </div>
+    <div class="panel"><h3>Your schedule</h3><ul id="plan"><li>Turn on JavaScript to try the scheduler.</li></ul></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2 class="reveal">What it does</h2>
+  <div class="cards">
+    <div class="card reveal"><i>▤</i><h3>Whole folders</h3><p>Set titles, descriptions, tags and thumbnails for every video in a folder at once.</p></div>
+    <div class="card reveal"><i>✦</i><h3>AI on your PC</h3><p>Type what your videos are about and get drafts to edit. What you type stays on your computer.</p></div>
+    <div class="card reveal"><i>◷</i><h3>Set the hours</h3><p>Click posting times, or keep videos unlisted or private.</p></div>
+    <div class="card reveal"><i>◉</i><h3>Watch a folder</h3><p>New videos upload by themselves while ShelfPost is open and your PC is awake.</p></div>
+    <div class="card reveal"><i>⇄</i><h3>More than one channel</h3><p>Switch channels at the top of the window. Save your usual details as presets.</p></div>
+    <div class="card reveal"><i>▮</i><h3>Simple stats</h3><p>Subscribers, views and your newest videos, without leaving the app.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Your account and your data</h2>
+  <p class="sub">ShelfPost asks for permission to upload videos to your channel and to read your channel's details and statistics. It uses YouTube API Services. Your videos go straight from your PC to YouTube. Read the <a href="privacy.html">Privacy Policy</a>.</p>
+</div></section>
+
+<section><div class="wrap reveal">
+  <h2>Questions</h2>
+  <p class="sub">The short answers.</p>
+  <details><summary>What does ShelfPost get access to?</summary><p>ShelfPost asks for permission to upload videos to your channel and to read your channel's details and statistics. It uses YouTube API Services. Read the <a href="privacy.html">Privacy Policy</a>.</p></details>
+  <details><summary>Do I have to set anything up with Google?</summary><p>No. You sign in with your own Google account in your browser.</p></details>
+  <details><summary>Does my PC need to stay on?</summary><p>Yes while it uploads. Once a video is uploaded with a date, YouTube makes it public at that time.</p></details>
+  <details><summary>How do I pay?</summary><p>There is a free trial of a few uploads, then a subscription or a one-time purchase in the Microsoft Store. The price is shown there.</p></details>
+  <details><summary>How do I report AI text that is wrong or inappropriate?</summary><p>Email <a href="mailto:shelfpostapp@gmail.com">shelfpostapp@gmail.com</a>.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  ShelfPost &middot; <a href="mailto:shelfpostapp@gmail.com">shelfpostapp@gmail.com</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a><br>
+  YouTube is a trademark of Google LLC. ShelfPost is not made or endorsed by YouTube or Google.
+</div></footer>
+
+<script>
+document.documentElement.className = "js";
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Sections slide in as you reach them.
+const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); } }), { threshold: .08 });
+document.querySelectorAll(".reveal").forEach(e => seen.observe(e));
+
+// The big screenshot leans toward the pointer and straightens as you scroll.
+const tilt = document.getElementById("tilt");
+if (!still) {
+  addEventListener("pointermove", e => {
+    tilt.style.setProperty("--ry", ((e.clientX / innerWidth - .5) * 9).toFixed(2) + "deg");
+  });
+  addEventListener("scroll", () => tilt.style.setProperty("--rx", Math.max(0, 9 - scrollY / 45) + "deg"), { passive: true });
+}
+
+document.querySelectorAll(".card").forEach(card => card.addEventListener("pointermove", e => {
+  const box = card.getBoundingClientRect();
+  card.style.setProperty("--x", e.clientX - box.left + "px");
+  card.style.setProperty("--y", e.clientY - box.top + "px");
+}));
+
+// Screen tour.
+const tabs = [...document.querySelectorAll("[role=tab]")], screens = document.querySelectorAll(".screen img");
+tabs.forEach((tab, i) => tab.addEventListener("click", () => {
+  tabs.forEach((t, j) => t.setAttribute("aria-selected", i === j));
+  screens.forEach((s, j) => s.classList.toggle("on", i === j));
+  document.getElementById("tourText").textContent = tab.dataset.text;
+}));
+
+// Try the scheduler: each video takes the next free posting time.
+const chosen = new Set([12, 18]);
+let count = 8;
+const hours = document.getElementById("hours"), plan = document.getElementById("plan");
+for (let h = 0; h < 24; h++) {
+  const b = document.createElement("button");
+  b.textContent = String(h).padStart(2, "0") + ":00";
+  b.setAttribute("aria-pressed", chosen.has(h));
+  b.onclick = () => { chosen.has(h) ? chosen.delete(h) : chosen.add(h); b.setAttribute("aria-pressed", chosen.has(h)); draw(); };
+  hours.append(b);
+}
+function draw() {
+  plan.textContent = "";
+  document.getElementById("count").textContent = count;
+  if (!chosen.size) { plan.innerHTML = "<li>Pick at least one time.</li>"; return; }
+  const times = [...chosen].sort((a, b) => a - b), now = new Date();
+  let made = 0;
+  for (let day = 0; made < count; day++)
+    for (const h of times) {
+      const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, h);
+      if (when <= now || made >= count) continue;
+      const li = document.createElement("li"), name = document.createElement("span"), at = document.createElement("b");
+      name.textContent = "Video " + ++made;
+      at.textContent = when.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }) + " · " + String(h).padStart(2, "0") + ":00";
+      li.style.animationDelay = made * 35 + "ms";
+      li.append(name, at);
+      plan.append(li);
+    }
+}
+document.getElementById("less").onclick = () => { count = Math.max(1, count - 1); draw(); };
+document.getElementById("more").onclick = () => { count = Math.min(30, count + 1); draw(); };
+draw();
+
+// Rising sparks behind the headline.
+if (!still) {
+  const canvas = document.getElementById("sparks"), pen = canvas.getContext("2d");
+  let dots = [], w, h;
+  const size = () => {
+    w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight;
+    dots = Array.from({ length: Math.min(90, w / 14) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, v: .15 + Math.random() * .5 }));
+  };
+  addEventListener("resize", size); size();
+  (function move() {
+    requestAnimationFrame(move);
+    if (scrollY > h) return;
+    pen.clearRect(0, 0, w, h);
+    pen.fillStyle = "rgba(61,240,154,.45)";
+    for (const d of dots) {
+      d.y -= d.v; if (d.y < -4) d.y = h + 4;
+      pen.beginPath(); pen.arc(d.x + Math.sin(d.y / 60) * 8, d.y, d.r, 0, 7); pen.fill();
+    }
+  })();
+}
+</script>
+</body>
+</html>
